@@ -88,7 +88,7 @@ To get started with Chat Tube, follow these steps. We use `uv` for environment m
 Clone the Repository
 
 ```bash
-git clone url
+git clone https://github.com/anaskhaann/chat_tube.git
 cd chat_tube
 ```
 
