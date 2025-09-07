@@ -11,6 +11,3 @@ wheels/
 
 # Api Key
 .env
-
-# Files
-*.png

@@ -20,15 +20,22 @@ yt_transcript = YouTubeTranscriptApi()
 
 video_id = "Gfr50f6ZBvo"
 
-try:
-    transcript_list = yt_transcript.fetch(video_id=video_id, languages=["en"])
 
-    # This part is getting only text from transcript and not time stamp
-    transcript = " ".join(chunk.text for chunk in transcript_list)
+# Create function to get tanscript
+def get_transcript(video_id_from_url):
+    try:
+        transcript_list = yt_transcript.fetch(
+            video_id=video_id_from_url, languages=["en"]
+        )
 
-except TranscriptsDisabled:
-    print("No captions available for this video.")
+        # This part is getting only text from transcript and not time stamp
+        return " ".join(chunk.text for chunk in transcript_list)
 
+    except TranscriptsDisabled:
+        print("No captions available for this video.")
+
+
+transcript = get_transcript(video_id)
 
 """Split the transcript into chunks for easier embedding and retrievel task"""
 
@@ -45,6 +52,7 @@ embeddings = HuggingFaceEndpointEmbeddings(model=embedding_model_url)
 
 # Storing EMbeddings in FIASS
 vector_store = FAISS.from_documents(chunks, embeddings)
+
 
 """Now our embeddings are stored create a retriever which will retrieve similar documents from the vector storage"""
 
@@ -94,10 +102,6 @@ parser = StrOutputParser()
 
 # our prompt expect two inputs, context and a question which we are getting from parallel chain
 final_chain = my_parallel_chain | prompt | llm | parser
-
-# In the invoke Function You can pass your questions Related to Video
-# final_result = final_chain.invoke("Summarize the video")
-# print(final_result)
 
 # Interactive Loop for Multiple Questions:
 while True:
